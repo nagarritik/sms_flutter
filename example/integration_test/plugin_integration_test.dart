@@ -14,11 +14,10 @@ import 'package:sms_flutter/sms_flutter.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('getPlatformVersion test', (WidgetTester tester) async {
+  testWidgets('hasPermission test', (WidgetTester tester) async {
     final SmsFlutter plugin = SmsFlutter();
-    final String? version = await plugin.getPlatformVersion();
-    // The version string depends on the host platform running the test, so
-    // just assert that some non-empty string is returned.
-    expect(version?.isNotEmpty, true);
+    final bool hasPermission = await plugin.hasPermission();
+    // It's usually false without actual prompting string. Just assert it returns a bool.
+    expect(hasPermission, isNotNull);
   });
 }

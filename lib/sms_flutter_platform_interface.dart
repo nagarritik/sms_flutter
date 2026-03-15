@@ -23,7 +23,15 @@ abstract class SmsFlutterPlatform extends PlatformInterface {
     _instance = instance;
   }
 
-  Future<String?> getPlatformVersion() {
-    throw UnimplementedError('platformVersion() has not been implemented.');
+  Future<bool> hasPermission() {
+    throw UnimplementedError('hasPermission() has not been implemented.');
+  }
+
+  Future<bool> requestPermission() {
+    throw UnimplementedError('requestPermission() has not been implemented.');
+  }
+
+  Future<bool> sendSms(String address, String message) {
+    throw UnimplementedError('sendSms() has not been implemented.');
   }
 }

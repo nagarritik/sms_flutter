@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:sms_flutter/sms_flutter.dart';
 
 void main() {
@@ -16,43 +15,64 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  String _platformVersion = 'Unknown';
   final _smsFlutterPlugin = SmsFlutter();
+  String _status = '';
+  final _numberController = TextEditingController();
+  final _messageController = TextEditingController();
 
-  @override
-  void initState() {
-    super.initState();
-    initPlatformState();
-  }
-
-  // Platform messages are asynchronous, so we initialize in an async method.
-  Future<void> initPlatformState() async {
-    String platformVersion;
-    // Platform messages may fail, so we use a try/catch PlatformException.
-    // We also handle the message potentially returning null.
-    try {
-      platformVersion =
-          await _smsFlutterPlugin.getPlatformVersion() ?? 'Unknown platform version';
-    } on PlatformException {
-      platformVersion = 'Failed to get platform version.';
+  Future<void> sendSms() async {
+    bool hasPermission = await _smsFlutterPlugin.hasPermission();
+    if (!hasPermission) {
+      hasPermission = await _smsFlutterPlugin.requestPermission();
     }
 
-    // If the widget was removed from the tree while the asynchronous platform
-    // message was in flight, we want to discard the reply rather than calling
-    // setState to update our non-existent appearance.
-    if (!mounted) return;
+    if (!hasPermission) {
+      setState(() {
+        _status = 'Permission denied.';
+      });
+      return;
+    }
 
-    setState(() {
-      _platformVersion = platformVersion;
-    });
+    try {
+      final success = await _smsFlutterPlugin.sendSms(
+        address: _numberController.text,
+        message: _messageController.text,
+      );
+      setState(() {
+        _status = success ? 'SMS sent successfully.' : 'Failed to send SMS.';
+      });
+    } catch (e) {
+      setState(() {
+        _status = 'Error: $e';
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       home: Scaffold(
-        appBar: AppBar(title: const Text('Plugin example app')),
-        body: Center(child: Text('Running on: $_platformVersion\n')),
+        appBar: AppBar(title: const Text('SMS Plugin Example')),
+        body: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            children: [
+              TextField(
+                controller: _numberController,
+                decoration: const InputDecoration(labelText: 'Phone Number'),
+                keyboardType: TextInputType.phone,
+              ),
+              TextField(
+                controller: _messageController,
+                decoration: const InputDecoration(labelText: 'Message'),
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton(onPressed: sendSms, child: const Text('Send SMS')),
+              const SizedBox(height: 16),
+              Text(_status),
+            ],
+          ),
+        ),
       ),
     );
   }

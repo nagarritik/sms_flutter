@@ -1,15 +1,26 @@
 # sms_flutter
 
-A new Flutter plugin project.
+A Flutter plugin to easily request SMS permissions and send SMS messages.
 
-## Getting Started
+## Features
 
-This project is a starting point for a Flutter
-[plug-in package](https://flutter.dev/to/develop-plugins),
-a specialized package that includes platform-specific implementation code for
-Android and/or iOS.
+* Check if SMS permission is granted.
+* Request SMS permission.
+* Send SMS messages directly.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Usage
 
+```dart
+import 'package:sms_flutter/sms_flutter.dart';
+
+final sms = SmsFlutter();
+
+// Check if permission is granted
+bool hasPermission = await sms.hasPermission();
+
+// Request permission
+bool isGranted = await sms.requestPermission();
+
+// Send an SMS
+await sms.sendSms(address: '1234567890', message: 'Hello World');
+```

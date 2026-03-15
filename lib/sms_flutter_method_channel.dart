@@ -10,10 +10,27 @@ class MethodChannelSmsFlutter extends SmsFlutterPlatform {
   final methodChannel = const MethodChannel('sms_flutter');
 
   @override
-  Future<String?> getPlatformVersion() async {
-    final version = await methodChannel.invokeMethod<String>(
-      'getPlatformVersion',
+  Future<bool> hasPermission() async {
+    final bool? result = await methodChannel.invokeMethod<bool>(
+      'hasPermission',
     );
-    return version;
+    return result ?? false;
+  }
+
+  @override
+  Future<bool> requestPermission() async {
+    final bool? result = await methodChannel.invokeMethod<bool>(
+      'requestPermission',
+    );
+    return result ?? false;
+  }
+
+  @override
+  Future<bool> sendSms(String address, String message) async {
+    final bool? result = await methodChannel.invokeMethod<bool>('sendSms', {
+      'address': address,
+      'message': message,
+    });
+    return result ?? false;
   }
 }

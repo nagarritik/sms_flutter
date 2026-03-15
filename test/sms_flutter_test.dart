@@ -8,7 +8,13 @@ class MockSmsFlutterPlatform
     with MockPlatformInterfaceMixin
     implements SmsFlutterPlatform {
   @override
-  Future<String?> getPlatformVersion() => Future.value('42');
+  Future<bool> hasPermission() => Future.value(true);
+
+  @override
+  Future<bool> requestPermission() => Future.value(true);
+
+  @override
+  Future<bool> sendSms(String address, String message) => Future.value(true);
 }
 
 void main() {
@@ -18,11 +24,14 @@ void main() {
     expect(initialPlatform, isInstanceOf<MethodChannelSmsFlutter>());
   });
 
-  test('getPlatformVersion', () async {
+  test('sendSms', () async {
     SmsFlutter smsFlutterPlugin = SmsFlutter();
     MockSmsFlutterPlatform fakePlatform = MockSmsFlutterPlatform();
     SmsFlutterPlatform.instance = fakePlatform;
 
-    expect(await smsFlutterPlugin.getPlatformVersion(), '42');
+    expect(
+      await smsFlutterPlugin.sendSms(address: '123', message: 'test'),
+      true,
+    );
   });
 }
